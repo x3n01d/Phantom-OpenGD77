@@ -2315,16 +2315,9 @@ void uiUtilityRenderHeader(bool isVFODualWatchScanning, bool isVFOSweepScanning,
 			// Phantom: small battery icon next to the percentage
 			{
 				int16_t phantomTw = (int16_t)(strlen(buffer) * 6);
-				int16_t phantomX = (DISPLAY_SIZE_X - phantomTw) - 11;
-				int16_t phantomY = DISPLAY_Y_POS_HEADER + 1;
+				int16_t phantomX = (DISPLAY_SIZE_X - phantomTw) - 17;
 
-				displayDrawRect(phantomX, phantomY, 8, 6, true);
-				displayFillRect(phantomX + 8, phantomY + 1, 2, 4, false);
-
-				if (batteryPercentage > 0)
-				{
-					displayFillRect(phantomX + 1, phantomY + 1, ((batteryPercentage * 6) / 100), 4, false);
-				}
+				uiHomeScreenDrawBattery(phantomX, DISPLAY_Y_POS_HEADER, 13, 7, (uint8_t)batteryPercentage);
 			}
 
 		}

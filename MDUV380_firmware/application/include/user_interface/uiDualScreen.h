@@ -47,4 +47,10 @@ bool uiDualScreenRxStateChanged(void);             // true when a signal started
 bool uiDualScreenHandleKey(uiEvent_t *ev, bool channelScreen, bool busy);
 #endif
 
+
+void uiDualScreenSetLineType(int line, bool isChannel);
+bool uiDualScreenLineIsChannel(int line);
+void uiDualScreenSetActiveLine(int line);
+int uiDualScreenActiveLine(void);
+
 #endif // _OPENGD77_UIDUALSCREEN_H_

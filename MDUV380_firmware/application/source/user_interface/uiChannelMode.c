@@ -45,6 +45,9 @@ extern void uiVFOModeLoadChannelData(bool forceAPRSReset);
 extern void sweepScanInit(void);
 
 bool phantomSweepFromChannel = false;
+bool phantomSavedLineA = false;
+bool phantomSavedLineB = false;
+int phantomSavedActiveLine = 0;
 CodeplugChannel_t phantomSavedVfo;
 Channel_t phantomSavedVfoNum;
 
@@ -1811,11 +1814,16 @@ static void handleEvent(uiEvent_t *ev)
 		{
 			// Phantom: open the spectrum for the selected channel, keeping the VFO
 			// so it can be restored when the sweep exits.
+			phantomSavedLineA = uiDualScreenLineIsChannel(0);
+			phantomSavedLineB = uiDualScreenLineIsChannel(1);
+			phantomSavedActiveLine = uiDualScreenActiveLine();
 			phantomSavedVfoNum = (Channel_t)nonVolatileSettings.currentVFONumber;
-			codeplugGetVFO_ChannelData(&phantomSavedVfo, phantomSavedVfoNum);
+			phantomSavedVfo = settingsVFOChannel[phantomSavedVfoNum]; // live in-memory VFO
 			CodeplugChannel_t phantomVfo = phantomSavedVfo;
-			phantomVfo.rxFreq = currentChannelData->rxFreq;
-			phantomVfo.txFreq = currentChannelData->txFreq;
+			phantomVfo.rxFreq = channelScreenChannelData.rxFreq;
+			phantomVfo.txFreq = channelScreenChannelData.txFreq;
+			settingsVFOChannel[nonVolatileSettings.currentVFONumber].rxFreq = channelScreenChannelData.rxFreq;
+			settingsVFOChannel[nonVolatileSettings.currentVFONumber].txFreq = channelScreenChannelData.txFreq;
 			codeplugSetVFO_ChannelData(&phantomVfo, phantomSavedVfoNum);
 			phantomSweepFromChannel = true;
 

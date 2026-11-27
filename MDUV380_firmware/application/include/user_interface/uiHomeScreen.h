@@ -104,4 +104,7 @@ void uiHomeScreenDraw(const uiHomeScreenData_t *data);
 // Only redraws the status bar (mode, TS/CC, clock, power, battery)
 void uiHomeScreenDrawStatusBar(const uiHomeScreenData_t *data);
 
+
+void uiHomeScreenDrawBattery(int16_t x, int16_t y, int16_t w, int16_t h, uint8_t percentage);
+
 #endif // _OPENGD77_UIHOMESCREEN_H_

@@ -34,6 +34,9 @@
 #include "functions/codeplug.h"
 
 extern bool phantomSweepFromChannel;
+extern bool phantomSavedLineA;
+extern bool phantomSavedLineB;
+extern int phantomSavedActiveLine;
 extern CodeplugChannel_t phantomSavedVfo;
 extern Channel_t phantomSavedVfoNum;
 #include "functions/rxPowerSaving.h"
@@ -239,7 +242,7 @@ static bool    vfoSweepPassComplete = false; // set when a pass wraps; drives th
 //
 // Trigger margin is higher than the marker's: a signal worth interrupting the sweep for is
 // a stronger claim than one worth pointing at.
-#define VFO_SWEEP_LISTEN_MARGIN    10
+#define VFO_SWEEP_LISTEN_MARGIN    0
 #define VFO_SWEEP_LISTEN_MIN_MS  1200   // park at least this long, even if nothing opens
 #define VFO_SWEEP_LISTEN_HANG_MS  800   // and this long after the audio last closed
 
@@ -259,7 +262,7 @@ static uint32_t      vfoSweepListenFreq = 0;
 // needs a control this keypad does not have to spare. One count per pass is slow enough
 // that a genuine intermittent signal stays visible for tens of passes. Set to 0 for a
 // true hold.
-#define VFO_SWEEP_HOLD_DECAY  1
+#define VFO_SWEEP_HOLD_DECAY  255
 // Pixels the hold must stand above the live trace before it is drawn at all.
 //
 // Held noise is not a small effect to be nudged away: max-hold over many passes converges
@@ -1578,6 +1581,10 @@ void uiVFOModeStopScanning(void)
 		if (phantomSweepFromChannel)
 		{
 			codeplugSetVFO_ChannelData(&phantomSavedVfo, phantomSavedVfoNum);
+			settingsVFOChannel[phantomSavedVfoNum] = phantomSavedVfo; // restore the in-memory VFO as well
+			uiDualScreenSetLineType(0, phantomSavedLineA);
+			uiDualScreenSetLineType(1, phantomSavedLineB);
+			uiDualScreenSetActiveLine(phantomSavedActiveLine);
 			phantomSweepFromChannel = false;
 			menuSystemSetCurrentMenu(UI_CHANNEL_MODE);
 		}

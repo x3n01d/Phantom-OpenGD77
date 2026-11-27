@@ -92,18 +92,18 @@ static themeItem_t batteryColour(uint8_t percentage)
 			((percentage <= BATTERY_MEDIUM_PERCENTAGE) ? THEME_ITEM_FG_CSS_SQL_VALUES : THEME_ITEM_FG_CHANNEL_CONTACT_INFO));
 }
 
-static void drawBattery(uint8_t percentage)
+void uiHomeScreenDrawBattery(int16_t x, int16_t y, int16_t w, int16_t h, uint8_t percentage)
 {
-	int16_t fill = (((BATTERY_WIDTH - 4) * ((percentage > 100) ? 100 : percentage)) / 100);
+	int16_t fill = (((w - 4) * ((percentage > 100) ? 100 : percentage)) / 100);
 
 	displayThemeApply(THEME_ITEM_FG_HEADER_TEXT, THEME_ITEM_BG);
-	displayDrawRect(BATTERY_X, BATTERY_Y, BATTERY_WIDTH, BATTERY_HEIGHT, true);
-	displayFillRect((BATTERY_X + BATTERY_WIDTH), (BATTERY_Y + 2), 2, (BATTERY_HEIGHT - 4), false); // positive terminal
+	displayDrawRect(x, y, w, h, true);
+	displayFillRect((x + w), (y + 2), 2, (h - 4), false); // positive terminal
 
 	if (fill > 0)
 	{
 		displayThemeApply(batteryColour(percentage), THEME_ITEM_BG);
-		displayFillRect((BATTERY_X + 2), (BATTERY_Y + 2), fill, (BATTERY_HEIGHT - 4), false);
+		displayFillRect((x + 2), (y + 2), fill, (h - 4), false);
 	}
 }
 
@@ -147,7 +147,7 @@ static void drawStatusBar(const uiHomeScreenData_t *data)
 
 	if (hasClock == false)
 	{
-		drawBattery(batteryPercentage);
+		uiHomeScreenDrawBattery(BATTERY_X, BATTERY_Y, BATTERY_WIDTH, BATTERY_HEIGHT, batteryPercentage);
 		xRight = (BATTERY_X - 3);
 	}
 

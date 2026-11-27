@@ -620,6 +620,13 @@ static void drawRow(int line, int16_t y, bool active)
 		displayGetForegroundAndBackgroundColours(&rxFg, &rxBg);
 		(void)rxBg;
 		displaySetForegroundAndBackgroundColours(rxFg, card);
+
+		if (!active)
+		{
+			// Phantom: dim the frequency of the row that is not selected
+			displaySetForegroundAndBackgroundColours(displayConvertRGB888ToNative(0x808080U), card);
+		}
+
 		displayPrintCore(0, detailY, rxFrequency, isChannelRow ? FONT_SIZE_1 : FONT_SIZE_3, TEXT_ALIGN_CENTER, false);
 		displayThemeResetToDefault();
 	}
@@ -792,6 +799,26 @@ static void goToLine(int line)
 		menuSystemSetCurrentMenu(UI_VFO_MODE);
 		rxPowerSavingSetState(ECOPHASE_POWERSAVE_INACTIVE); /* Phantom: immediate audio */
 	}
+}
+
+void uiDualScreenSetLineType(int line, bool isChannel)
+{
+	if ((line >= 0) && (line < 2)) { setLineType(line, isChannel); }
+}
+
+bool uiDualScreenLineIsChannel(int line)
+{
+	return ((line >= 0) && (line < 2)) ? lineIsChannel(line) : false;
+}
+
+void uiDualScreenSetActiveLine(int line)
+{
+	if ((line >= 0) && (line < 2)) { setActiveLine(line); }
+}
+
+int uiDualScreenActiveLine(void)
+{
+	return activeLine();
 }
 
 bool uiDualScreenHandleKey(uiEvent_t *ev, bool channelScreen, bool busy)
