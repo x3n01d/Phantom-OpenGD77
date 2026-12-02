@@ -26,6 +26,7 @@
  *
  */
 #include "user_interface/uiGlobals.h"
+#include "functions/codeplug.h"
 #include "functions/calibration.h"
 #include "functions/trx.h"
 #include "user_interface/menuSystem.h"
@@ -482,4 +483,220 @@ static void updateVoicePrompts(bool flushIt, bool spellIt)
 			promptsPlayNotAfterTx();
 		}
 	}
+}
+
+// Phantom: RF activity log (frequency, RX/TX, duration)
+#define RF_LOG_COUNT 64
+typedef struct
+{
+	uint32_t freq;
+	uint16_t secs;
+	bool tx;
+} rfLogEntry_t;
+
+static rfLogEntry_t rfLogEntries[RF_LOG_COUNT];
+static int rfLogCount = 0;
+static int rfLogFilter = 0;
+static int rfLogTop = 0;
+static int rfLogConfirm = 0;
+static bool rfLogLoaded = false;
+static bool rfLogActiveRx = false;
+static bool rfLogActiveTx = false;
+static uint32_t rfLogStartMs = 0;
+static uint32_t rfLogStartFreq = 0;
+
+static void rfLogSave(void);
+static void rfLogLoad(void);
+
+static void rfLogPush(bool tx, uint32_t freq, uint32_t ms)
+{
+	for (int i = RF_LOG_COUNT - 1; i > 0; i--)
+	{
+		rfLogEntries[i] = rfLogEntries[i - 1];
+	}
+	rfLogEntries[0].freq = freq;
+	rfLogEntries[0].tx = tx;
+	rfLogEntries[0].secs = (uint16_t)(ms / 1000);
+	if (rfLogCount < RF_LOG_COUNT)
+	{
+		rfLogCount++;
+	}
+
+	rfLogSave();
+}
+
+void rfLogStart(bool tx, uint32_t freq)
+{
+	if (tx)
+	{
+		if (rfLogActiveTx) { return; }
+		rfLogActiveTx = true;
+	}
+	else
+	{
+		if (rfLogActiveRx) { return; }
+		rfLogActiveRx = true;
+	}
+	rfLogStartMs = ticksGetMillis();
+	rfLogStartFreq = freq;
+}
+
+void rfLogStop(bool tx)
+{
+	bool *active = tx ? &rfLogActiveTx : &rfLogActiveRx;
+	if (*active == false) { return; }
+	*active = false;
+	rfLogPush(tx, rfLogStartFreq, ticksGetMillis() - rfLogStartMs);
+}
+
+
+static void rfLogSave(void)
+{
+	uint8_t buf[1 + (RF_LOG_COUNT * 6)];
+	memset(buf, 0, sizeof(buf));
+	buf[0] = (uint8_t)rfLogCount;
+	for (int i = 0; i < rfLogCount; i++)
+	{
+		uint32_t f = rfLogEntries[i].freq;
+		uint8_t *p = &buf[1 + (i * 6)];
+		p[0] = (uint8_t)(f & 0xFF); p[1] = (uint8_t)((f >> 8) & 0xFF);
+		p[2] = (uint8_t)((f >> 16) & 0xFF); p[3] = (uint8_t)((f >> 24) & 0xFF);
+		p[4] = (uint8_t)((rfLogEntries[i].secs > 255) ? 255 : rfLogEntries[i].secs);
+		p[5] = rfLogEntries[i].tx ? 1 : 0;
+	}
+	codeplugSetOpenGD77CustomData(CODEPLUG_CUSTOM_DATA_TYPE_RF_LOG, buf, sizeof(buf));
+}
+
+static void rfLogLoad(void)
+{
+	uint8_t buf[1 + (RF_LOG_COUNT * 6)];
+	bool ok = codeplugGetOpenGD77CustomDataBounded(CODEPLUG_CUSTOM_DATA_TYPE_RF_LOG, buf, sizeof(buf));
+	if (ok && (buf[0] <= RF_LOG_COUNT))
+	{
+		rfLogCount = buf[0];
+		for (int i = 0; i < rfLogCount; i++)
+		{
+			uint8_t *p = &buf[1 + (i * 6)];
+			rfLogEntries[i].freq = (uint32_t)p[0] | ((uint32_t)p[1] << 8) | ((uint32_t)p[2] << 16) | ((uint32_t)p[3] << 24);
+			rfLogEntries[i].secs = p[4];
+			rfLogEntries[i].tx = (p[5] != 0);
+		}
+	}
+}
+
+static void rfLogDraw(void)
+{
+	char buf[32];
+	int row = 0;
+
+	displayClearBuf();
+	menuDisplayTitle("RF LOG");
+	displayRenderRows(0, 2);
+
+	if (rfLogConfirm)
+	{
+		displayPrintCore(0, 40, "Clear Data?", FONT_SIZE_2, TEXT_ALIGN_CENTER, false);
+		displayPrintCore(0, 80, "Yes", FONT_SIZE_2, TEXT_ALIGN_LEFT, false);
+		displayPrintCore(0, 80, "No", FONT_SIZE_2, TEXT_ALIGN_RIGHT, false);
+		displayRender();
+		return;
+	}
+
+	for (int i = rfLogTop; (i < rfLogCount) && (row < 12); i++)
+	{
+		bool tx = rfLogEntries[i].tx;
+		if ((rfLogFilter == 1) && tx) { continue; }
+		if ((rfLogFilter == 2) && (tx == false)) { continue; }
+
+		uint32_t f = rfLogEntries[i].freq;
+		snprintf(buf, sizeof(buf), "%03d %3u.%05u %s %02u:%02u",
+				i + 1, (unsigned)(f / 100000u), (unsigned)(f % 100000u),
+				tx ? "TX" : "RX",
+				(unsigned)(rfLogEntries[i].secs / 60u), (unsigned)(rfLogEntries[i].secs % 60u));
+		displayPrintCore(0, (16 + (row * 8)), buf, FONT_SIZE_1, TEXT_ALIGN_LEFT, false);
+		row++;
+	}
+
+	const char *filter = (rfLogFilter == 0) ? "ALL" : ((rfLogFilter == 1) ? "RX" : "TX");
+	displayPrintCore(0, (DISPLAY_SIZE_Y - 8), filter, FONT_SIZE_1, TEXT_ALIGN_LEFT, false);
+
+	displayRender();
+}
+
+static void rfLogHandleKeys(uiEvent_t *ev)
+{
+	if (rfLogConfirm)
+	{
+		if (KEYCHECK_SHORTUP(ev->keys, KEY_GREEN))
+		{
+			rfLogCount = 0;
+			rfLogTop = 0;
+			rfLogConfirm = 0;
+			rfLogSave();
+			rfLogDraw();
+		}
+		else if (KEYCHECK_SHORTUP(ev->keys, KEY_RED) || KEYCHECK_SHORTUP(ev->keys, KEY_ORANGE))
+		{
+			rfLogConfirm = 0;
+			rfLogDraw();
+		}
+		return;
+	}
+
+	if (((ev->keys.event & (KEY_MOD_LONG | KEY_MOD_UP)) == (KEY_MOD_LONG | KEY_MOD_UP)) && (ev->keys.key == KEY_STAR))
+	{
+		rfLogConfirm = 1;
+		rfLogDraw();
+		return;
+	}
+
+	if (KEYCHECK_SHORTUP(ev->keys, KEY_GREEN))
+	{
+		rfLogFilter = (rfLogFilter + 1) % 3;
+		rfLogDraw();
+	}
+	else if (KEYCHECK_SHORTUP(ev->keys, KEY_UP))
+	{
+		if (rfLogTop > 0) { rfLogTop = (rfLogTop > 1) ? (rfLogTop - 2) : 0; rfLogDraw(); }
+	}
+	else if (KEYCHECK_SHORTUP(ev->keys, KEY_DOWN))
+	{
+		if ((rfLogTop + 12) < rfLogCount) { rfLogTop += 2; if (rfLogTop > (rfLogCount - 12)) { rfLogTop = rfLogCount - 12; } rfLogDraw(); }
+	}
+	else if (KEYCHECK_SHORTUP(ev->keys, KEY_ORANGE) || KEYCHECK_SHORTUP(ev->keys, KEY_RED))
+	{
+		menuSystemPopPreviousMenu();
+	}
+}
+
+menuStatus_t menuRFLogScreen(uiEvent_t *ev, bool isFirstRun)
+{
+	static uint32_t m = 0;
+
+	if (isFirstRun)
+	{
+		if (rfLogLoaded == false)
+		{
+			rfLogLoaded = true;
+			rfLogLoad();
+		}
+		rfLogConfirm = 0;
+		menuDataGlobal.numItems = 0;
+		rfLogDraw();
+	}
+	else
+	{
+		if (ev->hasEvent)
+		{
+			rfLogHandleKeys(ev);
+		}
+
+		if ((ev->time - m) > 500)
+		{
+			m = ev->time;
+			rfLogDraw();
+		}
+	}
+
+	return MENU_STATUS_SUCCESS;
 }

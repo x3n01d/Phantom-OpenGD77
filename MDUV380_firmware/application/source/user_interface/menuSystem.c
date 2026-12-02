@@ -179,6 +179,7 @@ static menuFunctionData_t menuFunctions[] =
 		{ menuThemeItemsBrowser,    NULL, NULL, 0 },
 		{ menuColourPicker,         NULL, NULL, 0 },
 #endif
+		{ menuRFLogScreen,          NULL, NULL, 0 },
 };
 
 static void menuSystemCheckForFirstEntryAudible(menuStatus_t status)
@@ -670,6 +671,7 @@ const menuItemNewData_t mainMenuItems[] =
 	{   7, MENU_LAST_HEARD      },
 	{ 150, MENU_RADIO_INFOS     },
 	{ 173, MENU_SATELLITE       },
+	{ 4,   MENU_RF_LOG         },
 #if defined(HAS_GPS)
 	{ 195, MENU_GPS		        },
 #endif

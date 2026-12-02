@@ -108,6 +108,7 @@ enum
 #if defined(HAS_TELEMETRY)
 	DISPLAY_MAIN_SCREEN_STYLE, // Added at the end: the QuickKeys are storing the entries numbers
 #endif
+	DISPLAY_COLOUR_VOLUME,
 	NUM_DISPLAY_MENU_ITEMS
 };
 
@@ -193,6 +194,10 @@ static void updateScreen(bool isFirstRun)
 					break;
 #endif
 
+				case DISPLAY_COLOUR_VOLUME:
+					leftSide = "Color volume";
+					rightSideConst = (settingsIsOptionBitSet(BIT_COLOUR_VOLUME_OFF) ? "Off" : "On");
+					break;
 				case DISPLAY_MENU_BRIGHTNESS:
 					leftSide = currentLanguage->brightness;
 					snprintf(rightSideVar, SCREEN_LINE_BUFFER_SIZE, "%d%%", nonVolatileSettings.displayBacklightPercentage[DAY]);
@@ -555,6 +560,9 @@ static void handleEvent(uiEvent_t *ev)
 					break;
 #endif
 
+				case DISPLAY_COLOUR_VOLUME:
+					settingsSetOptionBit(BIT_COLOUR_VOLUME_OFF, false);
+					break;
 				case DISPLAY_MENU_BRIGHTNESS:
 					settingsIncrement(nonVolatileSettings.displayBacklightPercentage[DAY],
 							(int8_t) ((nonVolatileSettings.displayBacklightPercentage[DAY] < BACKLIGHT_PERCENTAGE_STEP) ? BACKLIGHT_PERCENTAGE_STEP_SMALL : BACKLIGHT_PERCENTAGE_STEP));
@@ -778,6 +786,9 @@ static void handleEvent(uiEvent_t *ev)
 					break;
 #endif
 
+				case DISPLAY_COLOUR_VOLUME:
+					settingsSetOptionBit(BIT_COLOUR_VOLUME_OFF, true);
+					break;
 				case DISPLAY_MENU_BRIGHTNESS:
 					settingsDecrement(nonVolatileSettings.displayBacklightPercentage[DAY],
 							(int8_t) ((nonVolatileSettings.displayBacklightPercentage[DAY] <= BACKLIGHT_PERCENTAGE_STEP) ? 1 : BACKLIGHT_PERCENTAGE_STEP));

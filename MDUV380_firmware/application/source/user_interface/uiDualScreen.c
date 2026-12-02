@@ -157,8 +157,8 @@ static bool receiving(void)
 // a DMR active row is left for the look only while no call is up on it (slotState idle), and comes back through the same
 // re-initialisation the channel screen uses (frequency, mode, colour code), so a call that started during the look is joined
 // by late entry. The look costs a DMR row about 80 ms in every 1.5 s of listening.
-#define WATCH_PEEK_INTERVAL_MS   1500U
-#define WATCH_QUIET_MS           3000U // no peek until the active row has been quiet this long (pauses in speech, squelch tail)
+#define WATCH_PEEK_INTERVAL_MS   400U
+#define WATCH_QUIET_MS           800U // no peek until the active row has been quiet this long (pauses in speech, squelch tail)
 #define WATCH_PEEK_DWELL_MS      80U
 #define WATCH_VERIFY_MS          500U
 #define WATCH_BACKOFF_MS         10000U // a carrier that gave no audio: leave that row alone for a while

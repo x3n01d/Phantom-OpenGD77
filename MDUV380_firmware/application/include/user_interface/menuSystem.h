@@ -382,6 +382,7 @@ enum MENU_SCREENS
 	MENU_THEME_ITEMS_BROWSER,
 	MENU_COLOUR_PICKER,
 #endif
+	MENU_RF_LOG, // Phantom: RF activity log
 	NUM_MENU_ENTRIES
 };
 
@@ -497,6 +498,9 @@ menuStatus_t menuFirmwareInfoScreen(uiEvent_t *event, bool isFirstRun);
 menuStatus_t menuNumericalEntry(uiEvent_t *event, bool isFirstRun);
 menuStatus_t menuTxScreen(uiEvent_t *event, bool isFirstRun);
 menuStatus_t menuRSSIScreen(uiEvent_t *event, bool isFirstRun);
+menuStatus_t menuRFLogScreen(uiEvent_t *event, bool isFirstRun);
+void rfLogStart(bool tx, uint32_t freq);
+void rfLogStop(bool tx);
 menuStatus_t menuLastHeard(uiEvent_t *event, bool isFirstRun);
 menuStatus_t menuGeneralOptions(uiEvent_t *event, bool isFirstRun);
 menuStatus_t menuRadioOptions(uiEvent_t *event, bool isFirstRun);

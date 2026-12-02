@@ -252,7 +252,7 @@ void uiNotificationRefresh(void)
 						{
 							int16_t phantomBarFilled = MIN(phantomBarW, (bargraph - (phantomBarSeg * phantomBarSegW)));
 
-							themeItems[DAY][THEME_ITEM_FG_RSSI_BAR] = PLATFORM_COLOUR_FORMAT_SWAP_BYTES(RGB888_TO_PLATFORM_COLOUR_FORMAT(phantomBarColours[phantomBarSeg]));
+							themeItems[DAY][THEME_ITEM_FG_RSSI_BAR] = settingsIsOptionBitSet(BIT_COLOUR_VOLUME_OFF) ? phantomBarSaved : PLATFORM_COLOUR_FORMAT_SWAP_BYTES(RGB888_TO_PLATFORM_COLOUR_FORMAT(phantomBarColours[phantomBarSeg]));
 							displayThemeApply(THEME_ITEM_FG_RSSI_BAR, THEME_ITEM_BG_NOTIFICATION);
 							displayFillRect(phantomBarX, (YBAR + 2), phantomBarFilled, SQUELCH_BAR_H, false);
 						}

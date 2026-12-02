@@ -153,10 +153,13 @@ typedef enum
 	BIT_AUTO_NIGHT                  = (SETTINGS_BITS_BANK_0 | (1 << 15)),
 	BIT_AUTO_NIGHT_OVERRIDE         = (SETTINGS_BITS_BANK_0 | (1 << 16)),
 	BIT_AUTO_NIGHT_DAYTIME          = (SETTINGS_BITS_BANK_0 | (1 << 17)),
+	BIT_KEY_BEEP_OFF               = (SETTINGS_BITS_BANK_0 | (1 << 18)), // Phantom: key beep disabled
+	BIT_COLOUR_VOLUME_OFF          = (SETTINGS_BITS_BANK_0 | (1 << 22)), // Phantom: monochrome volume bar
 #if defined(PLATFORM_MDUV380)
         BIT_LANGUAGE_UKRAINIAN          = (SETTINGS_BITS_BANK_0 | (1 << 29)),
 #elif defined(HAS_SOFT_VOLUME)
         BIT_UNUSED_4                    = (SETTINGS_BITS_BANK_0 | (1 << 18)), // retired visual-volume bit
+
 #endif
 	BIT_SECONDARY_LANGUAGE          = (SETTINGS_BITS_BANK_0 | (1 << 19)),
 	BIT_CLASSIC_MAIN_SCREEN         = (SETTINGS_BITS_BANK_0 | (1 << 20)), // was BIT_UNUSED_3. The redesigned main screen is used when it is NOT set

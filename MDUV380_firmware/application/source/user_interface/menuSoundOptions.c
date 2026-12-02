@@ -77,6 +77,7 @@ enum
 #if defined(PLATFORM_MD9600)
 	OPTIONS_SPEAKER_CLICK_SUPPRESS,
 #endif
+	OPTIONS_KEY_BEEP,
 	NUM_SOUND_MENU_ITEMS
 };
 
@@ -174,6 +175,10 @@ static void updateScreen(bool isFirstRun)
 							rightSideConst = currentLanguage->n_a;
 						}
 					}
+					break;
+				case OPTIONS_KEY_BEEP:
+					leftSide = "Beep";
+					rightSideConst = (settingsIsOptionBitSet(BIT_KEY_BEEP_OFF) ? "Off" : "On");
 					break;
 				case OPTIONS_MENU_BEEP_VOLUME: // Beep volume reduction
 					leftSide = currentLanguage->beep_volume;
@@ -445,6 +450,9 @@ static void handleEvent(uiEvent_t *ev)
 						}
 					}
 					break;
+				case OPTIONS_KEY_BEEP:
+					settingsSetOptionBit(BIT_KEY_BEEP_OFF, false);
+					break;
 				case OPTIONS_MENU_BEEP_VOLUME:
 					if (nonVolatileSettings.audioPromptMode != AUDIO_PROMPT_MODE_SILENT)
 					{
@@ -560,6 +568,9 @@ static void handleEvent(uiEvent_t *ev)
 							settingsDecrement(nonVolatileSettings.txTimeoutBeepX5Secs, 1);
 						}
 					}
+					break;
+				case OPTIONS_KEY_BEEP:
+					settingsSetOptionBit(BIT_KEY_BEEP_OFF, true);
 					break;
 				case OPTIONS_MENU_BEEP_VOLUME:
 					if (nonVolatileSettings.audioPromptMode != AUDIO_PROMPT_MODE_SILENT)

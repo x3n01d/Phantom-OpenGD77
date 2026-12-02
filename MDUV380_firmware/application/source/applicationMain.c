@@ -144,6 +144,10 @@ static void hexDump(uint8_t *ptr, int len)
 
 static void keyBeepHandler(uiEvent_t *ev, bool ptttoggleddown)
 {
+	if (settingsIsOptionBitSet(BIT_KEY_BEEP_OFF))
+	{
+		return; // Phantom: key beep disabled
+	}
 	bool isScanning = (uiVFOModeIsScanning() || uiChannelModeIsScanning()) && !uiVFOModeSweepScanning(false);
 
 	// Do not send any beep while scanning, otherwise enabling the AMP will be handled as a valid signal detection.
@@ -1019,6 +1023,24 @@ void applicationMainTask(void)
 					ticksTimerStart((ticksTimer_t *)&readDMRRSSITimer, 10000); // hold of for a very long time
 				}
 				hasSignal = true;
+			}
+		}
+
+		// Phantom: RF activity log
+		{
+			static bool rfLogPrevRx = false;
+			static bool rfLogPrevTx = false;
+			bool rfLogTxNow = trxIsTransmitting;
+			bool rfLogRxNow = currentRadioDevice->analogSignalReceived;
+			if (rfLogTxNow != rfLogPrevTx)
+			{
+				if (rfLogTxNow) { rfLogStart(true, currentRadioDevice->currentTxFrequency); } else { rfLogStop(true); }
+				rfLogPrevTx = rfLogTxNow;
+			}
+			if (rfLogRxNow != rfLogPrevRx)
+			{
+				if (rfLogRxNow) { rfLogStart(false, currentRadioDevice->currentRxFrequency); } else { rfLogStop(false); }
+				rfLogPrevRx = rfLogRxNow;
 			}
 		}
 
